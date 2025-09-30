@@ -31,7 +31,11 @@ class PowerPointConverter:
         try:
             pythoncom.CoInitialize()
             self.powerpoint = win32com.client.Dispatch("PowerPoint.Application")
-            self.powerpoint.Visible = 0
+            self.powerpoint.Visible = 1
+            try:
+                self.powerpoint.WindowState = 2
+            except:
+                pass
             return True
         except Exception as e:
             print(f"Failed to initialize PowerPoint: {e}")
