@@ -199,28 +199,33 @@ class PPTtoPDFConverter(tk.Tk):
             ]
             
             total = len(pending_files)
+            success_count = 0
+            failed_files = []
             
             for index, (ppt_path, pdf_path) in enumerate(pending_files, 1):
                 self.conversion_queue.put(
                     ("status", f"변환 중... ({index}/{total}): {os.path.basename(ppt_path)}")
                 )
                 
-                success = converter.convert_to_pdf(ppt_path, pdf_path)
+                success, error_msg = converter.convert_to_pdf(ppt_path, pdf_path)
                 
                 if success:
+                    success_count += 1
                     list_index = next(
                         i for i, (p, _, _) in enumerate(self.file_pairs)
                         if p == ppt_path
                     )
                     self.conversion_queue.put(("converted", (list_index, pdf_path)))
                 else:
-                    self.conversion_queue.put(
-                        ("error", f"변환 실패: {os.path.basename(ppt_path)}")
-                    )
+                    failed_files.append(error_msg)
+                    self.conversion_queue.put(("warning", error_msg))
             
             converter.close()
             
-            self.conversion_queue.put(("conversion_complete", total))
+            if failed_files:
+                self.conversion_queue.put(("conversion_complete_with_errors", (success_count, total, failed_files)))
+            else:
+                self.conversion_queue.put(("conversion_complete", success_count))
             
         except Exception as e:
             self.conversion_queue.put(("error", f"변환 중 오류: {str(e)}"))
@@ -257,12 +262,28 @@ class PPTtoPDFConverter(tk.Tk):
                     list_index, pdf_path = data
                     self.update_converted_item(list_index, pdf_path)
                     
+                elif msg_type == "warning":
+                    print(f"변환 경고: {data}")
+                    
                 elif msg_type == "conversion_complete":
                     count = data
                     self.update_status(f"{count}개 파일 변환 완료!")
                     self.convert_btn.config(state=tk.DISABLED)
                     self.select_folder_btn.config(state=tk.NORMAL)
                     messagebox.showinfo("완료", f"{count}개 파일의 PDF 변환이 완료되었습니다!")
+                    
+                elif msg_type == "conversion_complete_with_errors":
+                    success_count, total, failed_files = data
+                    self.update_status(f"{success_count}/{total}개 파일 변환 완료 ({len(failed_files)}개 실패)")
+                    self.convert_btn.config(state=tk.DISABLED)
+                    self.select_folder_btn.config(state=tk.NORMAL)
+                    
+                    error_summary = f"{success_count}/{total}개 파일 변환 완료\n\n실패한 파일:\n"
+                    error_summary += "\n".join(f"• {err}" for err in failed_files[:10])
+                    if len(failed_files) > 10:
+                        error_summary += f"\n... 외 {len(failed_files) - 10}개"
+                    
+                    messagebox.showwarning("변환 완료 (일부 실패)", error_summary)
                     
                 elif msg_type == "error":
                     messagebox.showerror("오류", data)

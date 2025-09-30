@@ -1,0 +1,19 @@
+Error converting C:/Users/Administrator/Desktop\Large Area Display Production Strategy Tracker  3Q24 Analysis.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024894), None)
+Error converting C:/Users/Administrator/Desktop\PC등록절차\AD 유무선 이행 가이드.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024894), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch01. 파이썬 라이브러리의 이해\01. 오리엔테이션.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch01. 파이썬 라이브러리의 이해\02. Pycharm_환경세팅.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch02. [텍스트] 뉴스 기사 3줄 요약하기\01. 프로젝트 개요.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch03. [날짜] 파이썬으로 달력 만들기\01. 프로젝트 개요.pptx: 
+(-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch04. [파일디렉터리] 업무효율 향상을 위한 폴더 관리 프로그램
+ 만들기\01. 프로젝트 개요.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch05. [데이터베이스] 쇼핑몰 데이터베이스 만들기\01. 프로젝트
+ 개요.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\Part 1. 파이썬 라이브러리를 활용한 기초 프로젝트\ch06. [암호화] 개인정보는 소중해, 메세지 변조 탐지기 만들기\01. 프로젝트 개요.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\코드\3-16\mole_game_image.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), 
+None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\코드\3-2\mole_game_image.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\코드\4-12\bird_game_image.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), 
+None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\코드\4-1\bird_game_image.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)
+Error converting C:/Users/Administrator/Desktop\Python 교육자료\part1\part1\코드\4-7\bird_game_image.pptx: (-2147352567, '예외가 발생했습니다.', (0, None, None, None, 0, -2147024893), None)

@@ -52,3 +52,4 @@ pyinstaller --onefile --windowed main.py
 
 ## Recent Changes
 - 2025-09-30: 초기 프로젝트 구조 및 전체 기능 구현 완료
+- 2025-09-30: 에러 처리 개선 - 경로 정규화, 긴 경로 처리, 파일 잠금 감지, 상세 에러 메시지 추가
