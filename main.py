@@ -9,6 +9,8 @@ import threading
 import queue
 from typing import List, Tuple
 import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import multiprocessing
 
 from utils import find_ppt_files, get_ppt_pdf_pairs, get_pdf_path
 from converter import PowerPointConverter
@@ -83,12 +85,12 @@ class PPTtoPDFConverter(tk.Tk):
         
         self.ppt_listbox = tk.Listbox(
             ppt_frame,
-            yscrollcommand=ppt_scroll.set,
+            yscrollcommand=lambda *args: self.on_scroll(ppt_scroll, *args),
             font=("Arial", 9),
             selectmode=tk.SINGLE
         )
         self.ppt_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        ppt_scroll.config(command=self.ppt_listbox.yview)
+        ppt_scroll.config(command=self.sync_yview)
         
         pdf_frame = tk.Frame(list_frame)
         pdf_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(10, 0))
@@ -101,12 +103,12 @@ class PPTtoPDFConverter(tk.Tk):
         
         self.pdf_listbox = tk.Listbox(
             pdf_frame,
-            yscrollcommand=pdf_scroll.set,
+            yscrollcommand=lambda *args: self.on_scroll(pdf_scroll, *args),
             font=("Arial", 9),
             selectmode=tk.SINGLE
         )
         self.pdf_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        pdf_scroll.config(command=self.pdf_listbox.yview)
+        pdf_scroll.config(command=self.sync_yview)
         
         status_frame = tk.Frame(self, relief=tk.SUNKEN, bd=1)
         status_frame.pack(fill=tk.X, side=tk.BOTTOM)
@@ -133,6 +135,16 @@ class PPTtoPDFConverter(tk.Tk):
         self.pdf_listbox.delete(0, tk.END)
         
         threading.Thread(target=self.scan_files, daemon=True).start()
+    
+    def sync_yview(self, *args):
+        """Synchronize scrolling of both listboxes."""
+        self.ppt_listbox.yview(*args)
+        self.pdf_listbox.yview(*args)
+    
+    def on_scroll(self, scrollbar, *args):
+        """Update scrollbar and sync both listboxes."""
+        scrollbar.set(*args)
+        self.sync_yview('moveto', args[0])
     
     def scan_files(self):
         """Scan the selected folder for PPT files (runs in thread)."""
@@ -191,47 +203,87 @@ class PPTtoPDFConverter(tk.Tk):
         
         threading.Thread(target=self.convert_files, daemon=True).start()
     
-    def convert_files(self):
-        """Convert PPT files to PDF (runs in thread)."""
+    def convert_single_file(self, ppt_path: str, pdf_path: str, file_number: int, total: int):
+        """
+        Convert a single PPT file to PDF (runs in worker thread).
+        Each thread has its own PowerPoint instance.
+        """
+        converter = PowerPointConverter()
+        
         try:
-            converter = PowerPointConverter()
-            
             if not converter.initialize_powerpoint():
-                self.conversion_queue.put(
-                    ("error", "PowerPoint를 시작할 수 없습니다. PowerPoint가 설치되어 있는지 확인하세요.")
-                )
-                return
+                return False, f"PowerPoint 초기화 실패: {os.path.basename(ppt_path)}"
             
+            self.conversion_queue.put(
+                ("status", f"변환 중... ({file_number}/{total}): {os.path.basename(ppt_path)}")
+            )
+            
+            success, error_msg = converter.convert_to_pdf(ppt_path, pdf_path)
+            
+            if success:
+                list_index = next(
+                    i for i, (p, _, _) in enumerate(self.file_pairs)
+                    if p == ppt_path
+                )
+                self.conversion_queue.put(("converted", (list_index, pdf_path)))
+                return True, ""
+            else:
+                self.conversion_queue.put(("warning", error_msg))
+                return False, error_msg
+                
+        finally:
+            converter.close()
+    
+    def convert_files(self):
+        """Convert PPT files to PDF using parallel processing."""
+        try:
             pending_files = [
                 (ppt, pdf) for ppt, pdf, exists in self.file_pairs if not exists
             ]
+            
+            if not pending_files:
+                return
             
             total = len(pending_files)
             success_count = 0
             failed_files = []
             
-            for index, (ppt_path, pdf_path) in enumerate(pending_files, 1):
-                self.conversion_queue.put(
-                    ("status", f"변환 중... ({index}/{total}): {os.path.basename(ppt_path)}")
-                )
-                
-                success, error_msg = converter.convert_to_pdf(ppt_path, pdf_path)
-                
-                if success:
-                    success_count += 1
-                    list_index = next(
-                        i for i, (p, _, _) in enumerate(self.file_pairs)
-                        if p == ppt_path
-                    )
-                    self.conversion_queue.put(("converted", (list_index, pdf_path)))
-                else:
-                    failed_files.append(error_msg)
-                    self.conversion_queue.put(("warning", error_msg))
+            cpu_count = multiprocessing.cpu_count()
+            max_workers = min(cpu_count, 4)
             
-            converter.close()
+            self.conversion_queue.put(
+                ("status", f"{max_workers}개의 병렬 작업으로 {total}개 파일 변환 시작...")
+            )
+            
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                future_to_file = {
+                    executor.submit(
+                        self.convert_single_file, 
+                        ppt_path, 
+                        pdf_path, 
+                        idx + 1, 
+                        total
+                    ): (ppt_path, pdf_path)
+                    for idx, (ppt_path, pdf_path) in enumerate(pending_files)
+                }
+                
+                for future in as_completed(future_to_file):
+                    ppt_path, pdf_path = future_to_file[future]
+                    try:
+                        success, error_msg = future.result()
+                        if success:
+                            success_count += 1
+                        else:
+                            failed_files.append(error_msg)
+                    except Exception as e:
+                        error_msg = f"{os.path.basename(ppt_path)}: {str(e)}"
+                        failed_files.append(error_msg)
+                        self.conversion_queue.put(("warning", error_msg))
             
             if failed_files:
-                self.conversion_queue.put(("conversion_complete_with_errors", (success_count, total, failed_files)))
+                self.conversion_queue.put(
+                    ("conversion_complete_with_errors", (success_count, total, failed_files))
+                )
             else:
                 self.conversion_queue.put(("conversion_complete", success_count))
             
