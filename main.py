@@ -61,6 +61,14 @@ class PPTtoPDFConverter(tk.Tk):
         )
         self.convert_btn.pack(side=tk.LEFT, padx=5)
         
+        credit_label = tk.Label(
+            button_frame,
+            text="Made by MCI Team gwanwookim",
+            font=("Arial", 9, "italic"),
+            fg="gray"
+        )
+        credit_label.pack(side=tk.RIGHT, padx=10)
+        
         list_frame = tk.Frame(self)
         list_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         
